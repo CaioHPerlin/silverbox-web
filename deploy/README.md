@@ -53,3 +53,9 @@ Deploy não integra automaticamente as telas de arquivos do web: várias ainda u
 - Callback Google: `https://api.silverbox.perlin.com.br/api/auth/callback/google`
 
 Os registros A devem apontar para `152.67.57.175`. O deploy público exige DNS confirmado para cada serviço; os segredos ficam somente no `.env` privado da Oracle.
+
+## Pagamentos de teste na página de planos
+
+Crie links públicos de pagamento avulso na conta **Asaas Sandbox** e copie as URLs completas fornecidas pelo Asaas para o arquivo `/home/perlin/silverbox/web/.env`. Use as variáveis `ASAAS_SANDBOX_{PRO,TEAM,BUSINESS}_{MONTH,YEAR}_URL` do modelo. Configure o valor de cada ciclo no Asaas. Para Team e Business, use o valor total para o mínimo de pessoas do plano. Deixe vazios os ciclos que não serão testados.
+
+Reaplique a release do frontend. Com o catálogo em `billingMode: disabled`, selecione o ciclo e clique em **Testar pagamento** no card. O navegador abre a página hospedada do Asaas Sandbox. Os pagamentos nesses links ficam no Sandbox e não ativam benefícios no Silverbox.

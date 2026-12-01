@@ -5,6 +5,12 @@ services:
     restart: unless-stopped
     environment:
       API_URL: https://${API_HOST:?Required}
+      ASAAS_SANDBOX_PRO_MONTH_URL: ${ASAAS_SANDBOX_PRO_MONTH_URL:-}
+      ASAAS_SANDBOX_PRO_YEAR_URL: ${ASAAS_SANDBOX_PRO_YEAR_URL:-}
+      ASAAS_SANDBOX_TEAM_MONTH_URL: ${ASAAS_SANDBOX_TEAM_MONTH_URL:-}
+      ASAAS_SANDBOX_TEAM_YEAR_URL: ${ASAAS_SANDBOX_TEAM_YEAR_URL:-}
+      ASAAS_SANDBOX_BUSINESS_MONTH_URL: ${ASAAS_SANDBOX_BUSINESS_MONTH_URL:-}
+      ASAAS_SANDBOX_BUSINESS_YEAR_URL: ${ASAAS_SANDBOX_BUSINESS_YEAR_URL:-}
     networks: [traefik]
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

@@ -6,17 +6,19 @@ import type { BillingCycle, PricingPlan } from "../../types/billing";
 interface PlanCardProps {
   plan: PricingPlan;
   cycle: BillingCycle;
+  sandboxPaymentUrl?: string;
   onSelect: (plan: PricingPlan, seats: number) => void;
 }
 
 const icons = { free: Sparkles, pro: Rocket, team: Users, business: BriefcaseBusiness };
 
-export default function PlanCard({ plan, cycle, onSelect }: PlanCardProps) {
+export default function PlanCard({ plan, cycle, sandboxPaymentUrl, onSelect }: PlanCardProps) {
   const [selectedSeats, setSeats] = useState(plan.seatMin);
-  const seats = normalizeSeats(plan, selectedSeats);
+  const seats = sandboxPaymentUrl ? plan.seatMin : normalizeSeats(plan, selectedSeats);
   const Icon = icons[plan.code];
   const paid = plan.monthlyPriceCents > 0;
   const comingSoon = plan.status === "coming-soon";
+  const actionClassName = `flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 ${plan.featured ? "border-blue-400 bg-blue-400 text-zinc-950 hover:bg-blue-300" : "border-white/15 bg-white/5 text-white hover:bg-white/10"}`;
   const paidPeriod = cycle === "year"
     ? `${formatMoney(plan.yearlyPriceCents)}/ano${plan.perSeat ? " por pessoa" : ""}`
     : "Pagamento avulso mensal";
@@ -49,7 +51,7 @@ export default function PlanCard({ plan, cycle, onSelect }: PlanCardProps) {
       </ul>
 
       <div className="mt-auto">
-        {plan.perSeat && <div className="mb-4 rounded-lg border border-white/10 p-3">
+        {plan.perSeat && !sandboxPaymentUrl && <div className="mb-4 rounded-lg border border-white/10 p-3">
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs text-zinc-400">Pessoas · mínimo {plan.seatMin}</span>
             <div className="flex items-center gap-3">
@@ -60,9 +62,20 @@ export default function PlanCard({ plan, cycle, onSelect }: PlanCardProps) {
           </div>
           <p className="mt-2 text-xs text-zinc-400">{plan.checkoutEnabled ? "Total" : "Total proposto"}: {formatMoney(totalPrice(plan, cycle, seats))}/{cycle === "year" ? "ano" : "mês"}</p>
         </div>}
-        <button type="button" onClick={() => onSelect(plan, seats)} className={`flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 ${plan.featured ? "border-blue-400 bg-blue-400 text-zinc-950 hover:bg-blue-300" : "border-white/15 bg-white/5 text-white hover:bg-white/10"}`}>
-          {plan.checkoutEnabled ? `Escolher ${plan.name}` : comingSoon ? `Conhecer o ${plan.name}` : "Começar grátis"}
-        </button>
+        {sandboxPaymentUrl ? (
+          <>
+            <p className="mb-2 text-xs text-zinc-400">
+              Asaas Sandbox · pagamento simulado{plan.perSeat ? ` para ${seats} pessoas` : ""}.
+            </p>
+            <a href={sandboxPaymentUrl} className={actionClassName}>
+              Testar pagamento do {plan.name}
+            </a>
+          </>
+        ) : (
+          <button type="button" onClick={() => onSelect(plan, seats)} className={actionClassName}>
+            {plan.checkoutEnabled ? `Escolher ${plan.name}` : comingSoon ? `Conhecer o ${plan.name}` : "Começar grátis"}
+          </button>
+        )}
       </div>
     </article>
   );

@@ -4,7 +4,7 @@ import { ArrowRight, Cloud, ShieldCheck } from "lucide-react";
 import { useAsyncData } from "../hooks/useAsyncData";
 import { useSession } from "../lib/authClient";
 import { authUrl } from "../lib/authNavigation";
-import { readPurchaseId } from "../lib/billing";
+import { asaasPaymentUrl, readPurchaseId } from "../lib/billing";
 import { normalizeSeats, planUrl, readPlanSelection } from "../lib/pricing";
 import { PLANS } from "../data/plans";
 import { getPlanCatalog } from "../services/billing";
@@ -204,6 +204,9 @@ export default function Planos() {
                 key={plan.code}
                 plan={plan}
                 cycle={cycle}
+                sandboxPaymentUrl={billingMode === "disabled" && plan.code !== "free"
+                  ? asaasPaymentUrl(window.__SILVERBOX_CONFIG__?.sandboxPaymentLinks?.[`${plan.code}_${cycle}`] ?? "", "sandbox") ?? undefined
+                  : undefined}
                 onSelect={selectPlan}
               />
             ))}
