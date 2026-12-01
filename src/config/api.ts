@@ -1,3 +1,7 @@
+import type { BillingCycle, PaidPlanSelection } from "../types/billing";
+
+type SandboxPaymentLinkKey = `${PaidPlanSelection["planCode"]}_${BillingCycle}`;
+
 export function validateApiOrigin(value: string): string {
   const url = new URL(value);
   if (!/^https?:$/.test(url.protocol) || url.origin !== value || url.username || url.password) {
@@ -8,7 +12,10 @@ export function validateApiOrigin(value: string): string {
 
 declare global {
   interface Window {
-    __SILVERBOX_CONFIG__?: { apiUrl?: string };
+    __SILVERBOX_CONFIG__?: {
+      apiUrl?: string;
+      sandboxPaymentLinks?: Partial<Record<SandboxPaymentLinkKey, string>>;
+    };
   }
 }
 
